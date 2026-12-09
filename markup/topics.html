@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReMath — Темы</title>
+  <link rel="stylesheet" href="styles/common.css">
+  <link rel="stylesheet" href="styles/topics.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header__inner container">
+      <a class="header__logo" href="index.html">
+        <img src="images/logo.svg" alt="ReMath" width="160" height="40">
+      </a>
+
+      <nav class="header__nav nav" aria-label="Основная навигация">
+        <ul class="nav__list">
+          <li class="nav__item">
+            <a class="nav__link" href="index.html">Главная</a>
+          </li>
+          <li class="nav__item">
+            <a class="nav__link nav__link--active" href="topics.html" aria-current="page">Темы</a>
+          </li>
+          <li class="nav__item">
+            <a class="nav__link" href="profile.html">Личный кабинет</a>
+          </li>
+        </ul>
+      </nav>
+
+      <a class="header__user user" href="profile.html">
+        <span class="user__name">Анна Бородина</span>
+        <span class="user__avatar" aria-hidden="true">АБ</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container">
+      <div class="page-head">
+        <div class="page-head__text">
+          <h1 class="page-head__title">Темы</h1>
+          <p class="page-head__subtitle">Статическое и динамическое моделирование</p>
+        </div>
+      </div>
+
+      <div class="catalog">
+        <details class="card topics catalog__group" open>
+          <summary class="catalog__summary">
+            <span class="catalog__title">Множество</span>
+            <span class="catalog__count">4 темы <span class="catalog__started">Начато 3 из 4</span></span>
+            <img class="catalog__chevron" src="images/spisok.svg" alt="" width="10" height="6">
+          </summary>
+          <ul class="topics__list catalog__list">
+            <li>
+              <a class="topic topic--started" href="check.html">
+                <span class="topic__icon">
+                  <img src="images/tema2.svg" alt="" width="34" height="34">
+                </span>
+                <span class="topic__info">
+                  <span class="topic__name">Что такое множество, базовые понятия</span>
+                  <span class="topic__meta">Последняя проверка · 28 октября · 76%</span>
+                </span>
+                <span class="topic__next">
+                  <span class="topic__label">Следующая проверка</span>
+                  <span class="topic__date topic__date--today">Сегодня</span>
+                </span>
+                <img class="topic__arrow" src="images/chevron-right.svg" alt="" width="16" height="16">
+              </a>
+            </li>
+            <li>
+              <a class="topic topic--started" href="check.html">
+                <span class="topic__icon">
+                  <img src="images/tema2.svg" alt="" width="34" height="34">
+                </span>
+                <span class="topic__info">
+                  <span class="topic__name">Подмножества и сравнение множеств</span>
+                  <span class="topic__meta">Последняя проверка · 30 октября · 82%</span>
+                </span>
+                <span class="topic__next">
+                  <span class="topic__label">Следующая проверка</span>
+                  <span class="topic__date">12 ноября</span>
+                </span>
+                <img class="topic__arrow" src="images/chevron-right.svg" alt="" width="16" height="16">
+              </a>
+            </li>
+            <li>
+              <a class="topic topic--started" href="check.html">
+                <span class="topic__icon">
+                  <img src="images/tema3.svg" alt="" width="34" height="34">
+                </span>
+                <span class="topic__info">
+                  <span class="topic__name">Как выбрать объекты для множества, как задать множество</span>
+                  <span class="topic__meta">Последняя проверка · 1 ноября · 80%</span>
+                </span>
+                <span class="topic__next">
+                  <span class="topic__label">Следующая проверка</span>
+                  <span class="topic__date">14 ноября</span>
+                </span>
+                <img class="topic__arrow" src="images/chevron-right.svg" alt="" width="16" height="16">
+              </a>
+            </li>
+            <li>
+              <a class="topic" href="check.html">
+                <span class="topic__icon">
+                  <img src="images/tema1.svg" alt="" width="34" height="34">
+                </span>
+                <span class="topic__info">
+                  <span class="topic__name">Мощность конечного множества</span>
+                </span>
+                <span class="badge catalog__new">Новая</span>
+                <img class="topic__arrow" src="images/chevron-right.svg" alt="" width="16" height="16">
+              </a>
+            </li>
+          </ul>
+        </details>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

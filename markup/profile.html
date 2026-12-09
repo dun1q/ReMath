@@ -6,6 +6,7 @@
   <title>ReMath — Личный кабинет</title>
   <link rel="stylesheet" href="styles/common.css">
   <link rel="stylesheet" href="styles/profile.css">
+  <link rel="stylesheet" href="styles/chart.css">
 </head>
 <body>
   <header class="header">
@@ -20,7 +21,7 @@
             <a class="nav__link" href="index.html">Главная</a>
           </li>
           <li class="nav__item">
-            <a class="nav__link" href="#">Темы</a>
+            <a class="nav__link" href="topics.html">Темы</a>
           </li>
           <li class="nav__item">
             <a class="nav__link nav__link--active" href="profile.html" aria-current="page">Личный кабинет</a>
@@ -49,11 +50,10 @@
           <section class="card profile">
             <span class="profile__avatar" aria-hidden="true">АБ</span>
             <h2 class="profile__name">Анна Бородина</h2>
-            <p class="profile__role">Студент · 4 курс</p>
 
             <div class="profile__disciplines">
               <p class="profile__label">Ваши дисциплины</p>
-              <p class="profile__discipline">Статистическое и динамическое моделирование</p>
+              <p class="profile__discipline">Статическое и динамическое моделирование</p>
               <span class="badge">Для повторения доступны 4 темы</span>
             </div>
           </section>
@@ -65,7 +65,8 @@
                 <input class="threshold__input" type="text" inputmode="numeric" value="70" aria-label="Порог в процентах">
                 <span class="threshold__unit">%</span>
               </div>
-              <p class="threshold__hint">Порог используется для расчёта рекомендуемой даты повторения.</p>
+              <p class="threshold__hint">Порог — уровень знаний по теме, при падении до которого ReMath рекомендует повторить материал. Выберите значение от 50% до 95%. По умолчанию установлено 70%.</p>
+              <p class="threshold__hint">Порог можно задать один раз после первичной диагностики. После сохранения изменить его нельзя.</p>
               <button class="button button--secondary" type="submit">Сохранить порог</button>
             </form>
           </section>
@@ -110,7 +111,57 @@
             </div>
           </div>
 
-          <section class="card chart"></section>
+          <section class="card chart" aria-labelledby="sample-chart-title">
+            <div class="chart__head">
+              <div>
+                <h2 class="chart__title" id="sample-chart-title">Результаты проверок и прогноз</h2>
+                <p class="chart__subtitle">Что такое множество, базовые понятия · освоение, %</p>
+              </div>
+            </div>
+            <figure class="chart__figure">
+              <div class="chart__plot">
+                <svg viewBox="0 0 640 230" role="img" aria-label="Пример графика освоения. Последний результат 82 процента, порог 70 процентов, дата повторения 12 декабря.">
+                  <rect class="chart__future" x="395" y="36" width="228" height="153"/>
+                  <path class="chart__grid" d="M45 36H623 M45 74H623 M45 112H623 M45 150H623 M45 189H623" fill="none"/>
+                  <g class="chart__tick" text-anchor="end">
+                    <text x="37" y="40">100%</text>
+                    <text x="37" y="78">90%</text>
+                    <text x="37" y="116">80%</text>
+                    <text x="37" y="154">70%</text>
+                    <text x="37" y="193">60%</text>
+                  </g>
+                  <line class="chart__threshold" x1="45" x2="623" y1="150" y2="150"/>
+                  <line class="chart__review-line" x1="487" x2="487" y1="36" y2="189"/>
+                  <rect class="chart__review-bg" x="421" y="4" width="132" height="24" rx="6"/>
+                  <text class="chart__review-label" x="487" y="20" text-anchor="middle">12 дек. · повторение</text>
+                  <path class="chart__forecast" d="M395 105 C451 133, 525 173, 623 182" fill="none"/>
+                  <circle class="chart__point" cx="70" cy="127" r="5"/>
+                  <circle class="chart__point" cx="230" cy="147" r="5"/>
+                  <circle class="chart__point" cx="395" cy="105" r="5.5"/>
+                  <g class="chart__point-label" text-anchor="middle">
+                    <text x="70" y="117">76%</text>
+                    <text x="230" y="137">71%</text>
+                    <text x="395" y="95">82%</text>
+                  </g>
+                  <g class="chart__tick" text-anchor="middle">
+                    <text x="70" y="213">25 нояб.</text>
+                    <text x="230" y="213">1 дек.</text>
+                    <text x="395" y="213">9 дек.</text>
+                    <text x="487" y="213">12 дек.</text>
+                    <text x="600" y="213">16 дек.</text>
+                  </g>
+                </svg>
+              </div>
+              <figcaption class="chart__caption">
+                <ul class="chart__legend">
+                  <li><span class="chart__key chart__key--point" aria-hidden="true"></span>Результаты проверок</li>
+                  <li><span class="chart__key chart__key--forecast" aria-hidden="true"></span>Прогноз освоения</li>
+                  <li><span class="chart__key chart__key--threshold" aria-hidden="true"></span>Порог · 70%</li>
+                </ul>
+                <p>Точки — результаты проверок. Пунктир — демонстрационный прогноз после последней проверки.</p>
+              </figcaption>
+            </figure>
+          </section>
 
           <section class="card history">
             <h2 class="history__title">История проверок</h2>

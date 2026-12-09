@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReMath — Помните выученное дольше</title>
+  <link rel="stylesheet" href="styles/common.css">
+  <link rel="stylesheet" href="styles/guest.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header__inner container guest-header">
+      <div class="header__logo">
+        <img src="images/logo.svg" alt="ReMath" width="160" height="40">
+      </div>
+      <div class="guest-header__actions">
+        <button class="button button--secondary" type="button" disabled>Войти</button>
+        <button class="button" type="button" disabled>Зарегистрироваться</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="guest container">
+    <section class="intro" aria-labelledby="intro-title">
+      <div class="intro__copy">
+        <h1 class="intro__title" id="intro-title">Помните выученное дольше</h1>
+        <p class="intro__text">ReMath проверяет, что вы помните по теме, и подсказывает, когда пора её повторить, пока знания не упали ниже вашего порога.</p>
+        <button class="button button--diagnostic" type="button" disabled>
+          Пройти первичную диагностику
+          <img src="images/next.svg" alt="" width="16" height="16">
+        </button>
+        <p class="intro__note">Без регистрации · 6 заданий · около 10 минут</p>
+      </div>
+
+      <figure class="card forecast" aria-labelledby="forecast-title">
+        <h2 class="guest__card-title" id="forecast-title">Как меняются знания</h2>
+        <p class="forecast__subtitle">Пример прогноза · Что такое множество, базовые понятия</p>
+        <div class="forecast__chart">
+          <div class="forecast__ticks" aria-hidden="true">
+            <span>100%</span><span>90%</span><span>80%</span><span>70%</span><span>60%</span>
+          </div>
+          <div class="forecast__plot" role="img" aria-label="Результаты проверок: 21 октября — 82%, 28 октября — 76%, 4 ноября — 75%. Прогноз достигает порога 70% к 10 ноября.">
+            <img class="forecast__lines" src="images/forecast.svg" alt="">
+            <span class="forecast__point forecast__point--first">82%</span>
+            <span class="forecast__point forecast__point--second">76%</span>
+            <span class="forecast__point forecast__point--third">75%</span>
+            <span class="forecast__callout">Рекомендуемая дата<small>10 ноября</small></span>
+            <span class="forecast__threshold">Порог 70%</span>
+          </div>
+          <div class="forecast__dates" aria-hidden="true">
+            <span>21 октября</span><span>28 октября</span><span>4 ноября</span><span>10 ноября</span><span>2 декабря</span>
+          </div>
+        </div>
+        <ul class="forecast__legend">
+          <li><span class="forecast__key forecast__key--result"></span>Результаты проверок</li>
+          <li><span class="forecast__key forecast__key--model"></span>Прогноз модели</li>
+          <li><span class="forecast__key forecast__key--threshold"></span>Выбранный порог · 70%</li>
+        </ul>
+        <figcaption class="forecast__caption">Пример показывает, когда стоит повторить тему, чтобы не опуститься ниже порога.</figcaption>
+      </figure>
+    </section>
+
+    <section aria-labelledby="steps-title">
+      <h2 class="guest__section-title" id="steps-title">Как это работает</h2>
+      <ol class="guest__cards">
+        <li class="card">
+          <span class="step-number" aria-hidden="true">1</span>
+          <h3 class="guest__card-title">Пройдите диагностику</h3>
+          <p>Шесть заданий по первой теме покажут, что вы помните сейчас</p>
+        </li>
+        <li class="card">
+          <span class="step-number" aria-hidden="true">2</span>
+          <h3 class="guest__card-title">Узнайте дату повторения</h3>
+          <p>По результату ReMath считает прогноз и дату, когда уровень дойдет до вашего порога</p>
+        </li>
+        <li class="card">
+          <span class="step-number" aria-hidden="true">3</span>
+          <h3 class="guest__card-title">Повторяйте вовремя</h3>
+          <p>Возвращайтесь к теме в рекомендованный день. После проверки прогноз обновится.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="benefits-title">
+      <h2 class="guest__section-title" id="benefits-title">Зачем повторять с ReMath</h2>
+      <ul class="guest__cards">
+        <li class="card">
+          <img src="images/tema1.svg" alt="" width="34" height="34">
+          <h3 class="guest__card-title">Только нужные повторения</h3>
+          <p>Вы видите, какие темы пора повторить сегодня, а какие подождут</p>
+        </li>
+        <li class="card">
+          <img src="images/tema3.svg" alt="" width="34" height="34">
+          <h3 class="guest__card-title">Понятный прогноз</h3>
+          <p>На графике видны результаты проверок, прогноз и линия порога</p>
+        </li>
+        <li class="card">
+          <img src="images/tema2.svg" alt="" width="34" height="34">
+          <h3 class="guest__card-title">Ваш порог — от 50 до 95%</h3>
+          <p>После первой диагностики вы выбираете уровень знаний, ниже которого темы не должны опускаться. По умолчанию 70%</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card guest-cta" aria-labelledby="cta-title">
+      <div>
+        <h2 class="guest__section-title" id="cta-title">Узнайте, что вы помните сейчас</h2>
+        <p>Начните с короткой диагностики — создавать аккаунт не нужно.</p>
+      </div>
+      <button class="button button--diagnostic" type="button" disabled>
+        Пройти первичную диагностику
+        <img src="images/next.svg" alt="" width="16" height="16">
+      </button>
+    </section>
+  </main>
+</body>
+</html>

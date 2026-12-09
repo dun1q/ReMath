@@ -230,10 +230,6 @@
   color: var(--color-muted);
 }
 
-.chart {
-  min-height: 460px;
-}
-
 .history {
   padding: 0;
   overflow: hidden;

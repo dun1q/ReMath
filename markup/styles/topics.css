@@ -1,0 +1,126 @@
+.catalog {
+  display: grid;
+  gap: 24px;
+}
+
+.catalog__summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 16px 26px 16px 24px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.catalog__summary::-webkit-details-marker {
+  display: none;
+}
+
+.catalog__summary:hover {
+  background-color: var(--color-bg);
+}
+
+.catalog__summary:focus-visible,
+.catalog a:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -3px;
+}
+
+.catalog__title {
+  flex: 1;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.catalog__count {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.catalog__started {
+  margin-left: 8px;
+  font-weight: 500;
+  color: var(--color-accent);
+}
+
+.catalog__group[open] > .catalog__summary .catalog__chevron {
+  transform: rotate(180deg);
+}
+
+.catalog__list {
+  border-top: 1px solid var(--color-border);
+}
+
+.catalog .topic {
+  min-height: 75px;
+}
+
+.catalog .topic__icon {
+  width: 34px;
+  height: 34px;
+}
+
+.topic--started {
+  background-color: var(--color-accent-light);
+}
+
+.topic--started .topic__icon {
+  outline: 1px solid var(--color-accent);
+  outline-offset: -1px;
+}
+
+.catalog .topic__next {
+  min-width: 140px;
+}
+
+.catalog__new {
+  color: var(--color-muted);
+  background-color: var(--color-surface);
+}
+
+@media (max-width: 600px) {
+  .catalog__summary {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+    padding: 14px 16px;
+  }
+
+  .catalog__count {
+    grid-column: 1;
+  }
+
+  .catalog__chevron {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+
+  .catalog .topic {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px 12px;
+    padding: 14px 16px;
+  }
+
+  .catalog .topic__icon {
+    grid-row: 1 / 3;
+  }
+
+  .catalog .topic__next,
+  .catalog__new {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .catalog .topic__next {
+    flex-direction: row;
+    align-items: baseline;
+    min-width: 0;
+  }
+
+  .catalog .topic__arrow {
+    grid-column: 3;
+    grid-row: 1 / 3;
+  }
+}

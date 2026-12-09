@@ -1,0 +1,2603 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ReMath — API MVP",
+    "version": "0.5.0",
+    "description": "API MVP ReMath. Go определяет прогресс, баллы, рекомендации, прогноз, доступ к данным и порог освоения. React отображает ответы API."
+  },
+  "paths": {
+    "/api/v1/guest/diagnostic": {
+      "post": {
+        "operationId": "startGuestDiagnostic",
+        "summary": "Начать или продолжить гостевую диагностику",
+        "security": [
+          {},
+          {
+            "guestSession": []
+          }
+        ],
+        "description": "При активной попытке возвращает первое задание без сохранённого ответа. Иначе создаёт попытку из шести заданий, по два на каждый уровень сложности. Сессия привязана к браузеру через cookie, срок хранения гостя — 72 часа.",
+        "responses": {
+          "200": {
+            "description": "Текущее задание.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/InProgress"
+                    },
+                    {
+                      "properties": {
+                        "assessmentType": {
+                          "const": "diagnostic"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "current": {
+                    "value": {
+                      "assessmentId": "a123",
+                      "topicTitle": "Что такое множество, базовые понятия",
+                      "status": "in_progress",
+                      "position": 2,
+                      "totalTasks": 6,
+                      "estimatedMinutes": 10,
+                      "task": {
+                        "id": "t42",
+                        "concept": "Принадлежность элемента",
+                        "prompt": "Какое число принадлежит множеству {2, 4, 6}?",
+                        "answerType": "single_choice",
+                        "options": [
+                          {
+                            "id": "a",
+                            "label": "3"
+                          },
+                          {
+                            "id": "b",
+                            "label": "4"
+                          },
+                          {
+                            "id": "c",
+                            "label": "5"
+                          }
+                        ]
+                      },
+                      "assessmentType": "diagnostic"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Set-Cookie": {
+                "description": "При необходимости устанавливает cookie гостевой сессии.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assessments/{assessmentId}": {
+      "parameters": [
+        {
+          "name": "assessmentId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Непрозрачный идентификатор. Клиент хранит и передаёт его как строку."
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getAssessment",
+        "summary": "Получить состояние или итог попытки",
+        "security": [
+          {
+            "guestSession": []
+          },
+          {
+            "studentSession": []
+          }
+        ],
+        "description": "При обновлении страницы фронтенд запрашивает этот ресурс. При 404 или 410 гостю можно предложить начать диагностику заново.",
+        "responses": {
+          "200": {
+            "description": "Текущее состояние попытки.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Assessment"
+                },
+                "examples": {
+                  "inProgress": {
+                    "value": {
+                      "assessmentId": "a123",
+                      "topicTitle": "Что такое множество, базовые понятия",
+                      "status": "in_progress",
+                      "position": 2,
+                      "totalTasks": 6,
+                      "estimatedMinutes": 10,
+                      "task": {
+                        "id": "t42",
+                        "concept": "Принадлежность элемента",
+                        "prompt": "Какое число принадлежит множеству {2, 4, 6}?",
+                        "answerType": "single_choice",
+                        "options": [
+                          {
+                            "id": "a",
+                            "label": "3"
+                          },
+                          {
+                            "id": "b",
+                            "label": "4"
+                          },
+                          {
+                            "id": "c",
+                            "label": "5"
+                          }
+                        ]
+                      },
+                      "assessmentType": "diagnostic"
+                    }
+                  },
+                  "completed": {
+                    "value": {
+                      "assessmentId": "a123",
+                      "topicTitle": "Что такое множество, базовые понятия",
+                      "status": "completed",
+                      "totalTasks": 6,
+                      "correctCount": 4,
+                      "scorePercent": 72.5,
+                      "thresholdPercent": 70,
+                      "completedAt": "2026-12-09T12:15:00Z",
+                      "recommendedReviewDate": "2026-12-12",
+                      "conceptResults": [
+                        {
+                          "taskId": "t41",
+                          "concept": "Определение множества",
+                          "correct": true
+                        },
+                        {
+                          "taskId": "t42",
+                          "concept": "Принадлежность элемента",
+                          "correct": true
+                        },
+                        {
+                          "taskId": "t43",
+                          "concept": "Мощность множества",
+                          "correct": false
+                        },
+                        {
+                          "taskId": "t44",
+                          "concept": "Определение множества",
+                          "correct": true
+                        },
+                        {
+                          "taskId": "t45",
+                          "concept": "Принадлежность элемента",
+                          "correct": false
+                        },
+                        {
+                          "taskId": "t46",
+                          "concept": "Мощность множества",
+                          "correct": true
+                        }
+                      ],
+                      "assessmentType": "diagnostic"
+                    }
+                  },
+                  "abandoned": {
+                    "value": {
+                      "assessmentId": "a123",
+                      "topicTitle": "Что такое множество, базовые понятия",
+                      "status": "abandoned"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Попытка отсутствует или недоступна текущему владельцу.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "code": "assessment_not_found",
+                      "message": "Проверка недоступна."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Срок гостевой попытки истёк, если сервер ещё может подтвердить истечение. После удаления записи возможен 404.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "code": "guest_session_expired",
+                      "message": "Срок гостевой проверки истёк."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assessments/{assessmentId}/answers/{taskId}": {
+      "parameters": [
+        {
+          "name": "assessmentId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Непрозрачный идентификатор. Клиент хранит и передаёт его как строку."
+          }
+        },
+        {
+          "name": "taskId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Непрозрачный идентификатор. Клиент хранит и передаёт его как строку."
+          }
+        }
+      ],
+      "put": {
+        "operationId": "submitAssessmentAnswer",
+        "summary": "Сохранить ответ и получить следующее состояние",
+        "security": [
+          {
+            "guestSession": []
+          },
+          {
+            "studentSession": []
+          }
+        ],
+        "description": "Сервер принимает ответ только на текущее задание. Повтор того же сохранённого ответа возвращает актуальное состояние без повторного начисления баллов, в том числе после завершения. Изменение принятого ответа отклоняется. Последний ответ завершает попытку и возвращает итог. При завершении первичной диагностики у зарегистрированного студента сервер автоматически включает отслеживание темы.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Answer"
+              },
+              "examples": {
+                "numeric": {
+                  "value": {
+                    "value": "7,8"
+                  }
+                },
+                "singleChoice": {
+                  "value": {
+                    "selectedOptionId": "b"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Следующее задание или итог.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InProgress"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Completed"
+                    }
+                  ]
+                },
+                "examples": {
+                  "nextTask": {
+                    "value": {
+                      "assessmentId": "a123",
+                      "topicTitle": "Что такое множество, базовые понятия",
+                      "status": "in_progress",
+                      "position": 3,
+                      "totalTasks": 6,
+                      "estimatedMinutes": 10,
+                      "task": {
+                        "id": "t43",
+                        "answerType": "number",
+                        "concept": "Мощность множества",
+                        "prompt": "Сколько элементов в множестве {2, 4, 6}?",
+                        "inputHint": "Введите число. Можно использовать точку или запятую."
+                      },
+                      "assessmentType": "diagnostic"
+                    }
+                  },
+                  "completed": {
+                    "value": {
+                      "assessmentId": "a123",
+                      "topicTitle": "Что такое множество, базовые понятия",
+                      "status": "completed",
+                      "totalTasks": 6,
+                      "correctCount": 4,
+                      "scorePercent": 72.5,
+                      "thresholdPercent": 70,
+                      "completedAt": "2026-12-09T12:15:00Z",
+                      "recommendedReviewDate": "2026-12-12",
+                      "conceptResults": [
+                        {
+                          "taskId": "t41",
+                          "concept": "Определение множества",
+                          "correct": true
+                        },
+                        {
+                          "taskId": "t42",
+                          "concept": "Принадлежность элемента",
+                          "correct": true
+                        },
+                        {
+                          "taskId": "t43",
+                          "concept": "Мощность множества",
+                          "correct": false
+                        },
+                        {
+                          "taskId": "t44",
+                          "concept": "Определение множества",
+                          "correct": true
+                        },
+                        {
+                          "taskId": "t45",
+                          "concept": "Принадлежность элемента",
+                          "correct": false
+                        },
+                        {
+                          "taskId": "t46",
+                          "concept": "Мощность множества",
+                          "correct": true
+                        }
+                      ],
+                      "assessmentType": "diagnostic"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Попытка отсутствует или недоступна текущему владельцу.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "code": "assessment_not_found",
+                      "message": "Проверка недоступна."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Попытка прервана, задание не текущее или ответ уже принят с другим значением.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "code": "answer_conflict",
+                      "message": "Обновите состояние проверки."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Срок гостевой попытки истёк, если сервер ещё может подтвердить истечение. После удаления записи возможен 404.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "code": "guest_session_expired",
+                      "message": "Срок гостевой проверки истёк."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Формат ответа не соответствует заданию или указанный вариант отсутствует.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "code": "invalid_answer",
+                      "message": "Проверьте формат ответа."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assessments/{assessmentId}/abandon": {
+      "parameters": [
+        {
+          "name": "assessmentId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Непрозрачный идентификатор. Клиент хранит и передаёт его как строку."
+          }
+        }
+      ],
+      "post": {
+        "operationId": "abandonAssessment",
+        "summary": "Прервать незавершённую попытку",
+        "security": [
+          {
+            "guestSession": []
+          },
+          {
+            "studentSession": []
+          }
+        ],
+        "description": "React запрашивает подтверждение перед вызовом. Повторное прерывание возвращает тот же статус. Прерванная попытка не учитывается в истории и прогнозе.",
+        "responses": {
+          "200": {
+            "description": "Попытка прервана.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Abandoned"
+                },
+                "examples": {
+                  "abandoned": {
+                    "value": {
+                      "assessmentId": "a123",
+                      "topicTitle": "Что такое множество, базовые понятия",
+                      "status": "abandoned"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Попытка отсутствует или недоступна текущему владельцу.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "code": "assessment_not_found",
+                      "message": "Проверка недоступна."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Завершённую попытку прервать нельзя.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "code": "assessment_completed",
+                      "message": "Проверка уже завершена."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Срок гостевой попытки истёк, если сервер ещё может подтвердить истечение. После удаления записи возможен 404.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "code": "guest_session_expired",
+                      "message": "Срок гостевой проверки истёк."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "operationId": "registerStudent",
+        "summary": "Зарегистрировать студента и перенести гостевой результат",
+        "security": [
+          {},
+          {
+            "guestSession": []
+          }
+        ],
+        "description": "Регистрация сразу создаёт сессию студента. Если передан guestAssessmentId, переносится указанная завершённая попытка при наличии действующей гостевой сессии и подтверждённом владении. Без идентификатора переносится последняя завершённая попытка текущей гостевой сессии, если она есть. При переносе сохраняется исходная дата проверки и автоматически включается отслеживание первой темы. Если указанный итог недоступен, аккаунт всё равно создаётся, а ответ содержит guestResult.status = unavailable.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrationInput"
+              },
+              "examples": {
+                "fromResult": {
+                  "value": {
+                    "displayName": "Анна",
+                    "email": "anna@example.com",
+                    "password": "example-password",
+                    "guestAssessmentId": "a123"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Аккаунт создан.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrationResult"
+                },
+                "examples": {
+                  "imported": {
+                    "value": {
+                      "student": {
+                        "id": "u123",
+                        "displayName": "Анна",
+                        "email": "anna@example.com",
+                        "thresholdPercent": 70,
+                        "thresholdStatus": "available"
+                      },
+                      "guestResult": {
+                        "status": "imported",
+                        "assessmentId": "a123"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Set-Cookie": {
+                "description": "Устанавливает cookie сессии студента.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Почта уже используется.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "code": "email_taken",
+                      "message": "На эту почту уже зарегистрирован аккаунт."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ошибка заполнения формы.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "code": "invalid_registration",
+                      "message": "Проверьте поля регистрации."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "loginStudent",
+        "summary": "Войти по электронной почте и паролю",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginInput"
+              },
+              "examples": {
+                "credentials": {
+                  "value": {
+                    "email": "anna@example.com",
+                    "password": "example-password"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Вход выполнен.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Student"
+                },
+                "examples": {
+                  "student": {
+                    "value": {
+                      "id": "u123",
+                      "displayName": "Анна",
+                      "email": "anna@example.com",
+                      "thresholdPercent": 70,
+                      "thresholdStatus": "available"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Set-Cookie": {
+                "description": "Устанавливает cookie сессии студента.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Почта или пароль неверны. Ответ одинаков для неизвестной почты и неверного пароля.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "code": "invalid_credentials",
+                      "message": "Неверная почта или пароль."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Тело запроса не соответствует схеме.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "code": "invalid_login",
+                      "message": "Введите почту и пароль."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "logoutStudent",
+        "summary": "Выйти из аккаунта",
+        "description": "Завершает действующую сессию. При отсутствии сессии также возвращает 204.",
+        "security": [
+          {},
+          {
+            "studentSession": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Выход выполнен.",
+            "headers": {
+              "Set-Cookie": {
+                "description": "Удаляет cookie сессии студента, если она была установлена.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "getStudentProfile",
+        "summary": "Получить профиль текущего студента",
+        "security": [
+          {
+            "studentSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Профиль студента.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Student"
+                },
+                "examples": {
+                  "student": {
+                    "value": {
+                      "id": "u123",
+                      "displayName": "Анна",
+                      "email": "anna@example.com",
+                      "thresholdPercent": 70,
+                      "thresholdStatus": "available"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Сессия студента отсутствует или истекла.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "code": "authentication_required",
+                      "message": "Войдите, чтобы открыть личный кабинет."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/assessments": {
+      "get": {
+        "operationId": "getAssessmentHistory",
+        "summary": "Получить историю проверок текущего студента",
+        "description": "Только завершённые проверки текущего студента, включая перенесённую гостевую диагностику. Записи отсортированы от новых к старым по времени завершения. Прерванные попытки в историю не входят. Историческая дата следующего повторения относится к результату этой проверки.",
+        "security": [
+          {
+            "studentSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "История проверок.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentHistory"
+                },
+                "examples": {
+                  "withImportedResult": {
+                    "value": {
+                      "items": [
+                        {
+                          "assessmentId": "a123",
+                          "topicTitle": "Что такое множество, базовые понятия",
+                          "assessmentType": "diagnostic",
+                          "completedAt": "2026-12-09T12:15:00Z",
+                          "scorePercent": 72.5,
+                          "recommendedReviewDate": "2026-12-12",
+                          "topicId": "set-basics"
+                        }
+                      ]
+                    }
+                  },
+                  "empty": {
+                    "value": {
+                      "items": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Сессия студента отсутствует или истекла.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "code": "authentication_required",
+                      "message": "Войдите, чтобы открыть личный кабинет."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/topics": {
+      "get": {
+        "operationId": "getTopics",
+        "summary": "Получить четыре темы блока «Множество»",
+        "security": [
+          {
+            "studentSession": []
+          }
+        ],
+        "description": "Каталог для текущего студента. В ответе есть все четыре темы. Числитель в «Начато N из 4» равен числу тем с завершённой первичной диагностикой. У каждой такой темы lastAssessment заполнен, даже после повторной проверки. Такие строки подсвечиваются. Для lastAssessment = null показывается отметка «Новая».",
+        "responses": {
+          "200": {
+            "description": "Каталог тем.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicCatalog"
+                },
+                "examples": {
+                  "mvp": {
+                    "value": {
+                      "block": {
+                        "id": "sets",
+                        "title": "Множество",
+                        "items": [
+                          {
+                            "topicId": "set-basics",
+                            "title": "Что такое множество, базовые понятия",
+                            "position": 1,
+                            "lastAssessment": {
+                              "completedAt": "2026-12-09T12:15:00Z",
+                              "scorePercent": 72.5
+                            },
+                            "nextReviewDate": "2026-12-12",
+                            "canStartAssessment": false,
+                            "taskCount": 5,
+                            "estimatedMinutes": 8
+                          },
+                          {
+                            "topicId": "subsets",
+                            "title": "Подмножества и сравнение множеств",
+                            "position": 2,
+                            "lastAssessment": null,
+                            "nextReviewDate": null,
+                            "canStartAssessment": true,
+                            "taskCount": 6,
+                            "estimatedMinutes": 10
+                          },
+                          {
+                            "topicId": "defining-sets",
+                            "title": "Как выбрать объекты для множества, как задать множество",
+                            "position": 3,
+                            "lastAssessment": null,
+                            "nextReviewDate": null,
+                            "canStartAssessment": true,
+                            "taskCount": 6,
+                            "estimatedMinutes": 10
+                          },
+                          {
+                            "topicId": "finite-cardinality",
+                            "title": "Мощность конечного множества",
+                            "position": 4,
+                            "lastAssessment": null,
+                            "nextReviewDate": null,
+                            "canStartAssessment": true,
+                            "taskCount": 6,
+                            "estimatedMinutes": 10
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Сессия студента отсутствует или истекла.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "code": "authentication_required",
+                      "message": "Войдите, чтобы открыть личный кабинет."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/topics/{topicId}/assessments": {
+      "parameters": [
+        {
+          "name": "topicId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Непрозрачный идентификатор. Клиент хранит и передаёт его как строку."
+          },
+          "description": "Идентификатор темы из каталога."
+        }
+      ],
+      "post": {
+        "operationId": "startTopicAssessment",
+        "summary": "Запустить или продолжить проверку по теме",
+        "security": [
+          {
+            "studentSession": []
+          }
+        ],
+        "description": "Если по теме существует незавершённая попытка, возвращает её текущее задание. Иначе сервер запускает диагностику из шести заданий для темы без завершённых проверок или повторную проверку из пяти заданий с наступлением рекомендуемой даты. Перенесённая гостевая диагностика считается завершённой первичной проверкой первой темы.",
+        "responses": {
+          "200": {
+            "description": "Текущее задание новой или уже начатой проверки.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InProgress"
+                },
+                "examples": {
+                  "diagnostic": {
+                    "value": {
+                      "assessmentId": "a124",
+                      "topicTitle": "Подмножества и сравнение множеств",
+                      "status": "in_progress",
+                      "assessmentType": "diagnostic",
+                      "position": 1,
+                      "totalTasks": 6,
+                      "estimatedMinutes": 10,
+                      "task": {
+                        "id": "t81",
+                        "concept": "Подмножество",
+                        "prompt": "Является ли {2, 4} подмножеством {2, 4, 6}?",
+                        "answerType": "single_choice",
+                        "options": [
+                          {
+                            "id": "yes",
+                            "label": "Да"
+                          },
+                          {
+                            "id": "no",
+                            "label": "Нет"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "review": {
+                    "value": {
+                      "assessmentId": "a125",
+                      "topicTitle": "Что такое множество, базовые понятия",
+                      "status": "in_progress",
+                      "assessmentType": "review",
+                      "position": 1,
+                      "totalTasks": 5,
+                      "estimatedMinutes": 8,
+                      "task": {
+                        "id": "t52",
+                        "concept": "Принадлежность элемента",
+                        "prompt": "Какое число принадлежит множеству {1, 3, 5}?",
+                        "answerType": "single_choice",
+                        "options": [
+                          {
+                            "id": "a",
+                            "label": "2"
+                          },
+                          {
+                            "id": "b",
+                            "label": "3"
+                          },
+                          {
+                            "id": "c",
+                            "label": "4"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Сессия студента отсутствует или истекла.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "code": "authentication_required",
+                      "message": "Войдите, чтобы открыть личный кабинет."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Тема не входит в доступный каталог.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "code": "topic_not_found",
+                      "message": "Тема не найдена."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Повторную проверку пока нельзя запустить.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewTooEarly"
+                },
+                "examples": {
+                  "tooEarly": {
+                    "value": {
+                      "code": "review_too_early",
+                      "message": "Повторение доступно с 12 декабря.",
+                      "availableFrom": "2026-12-12"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/dashboard": {
+      "get": {
+        "operationId": "getStudentDashboard",
+        "summary": "Получить рекомендации на главной студента",
+        "description": "Участвуют темы с завершённой первичной диагностикой, включая перенесённую гостевую. Данные и порядок рассчитывает сервер. Чтобы начать повторную проверку, используется POST /api/v1/topics/{topicId}/assessments.",
+        "security": [
+          {
+            "studentSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Данные для главной студента.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentDashboard"
+                },
+                "examples": {
+                  "withDueTopic": {
+                    "value": {
+                      "today": "2026-12-09",
+                      "thresholdPercent": 70,
+                      "topics": [
+                        {
+                          "topicId": "set-basics",
+                          "title": "Что такое множество, базовые понятия",
+                          "position": 1,
+                          "lastAssessment": {
+                            "completedAt": "2026-12-05T12:15:00Z",
+                            "scorePercent": 72.5
+                          },
+                          "nextReviewDate": "2026-12-09",
+                          "canStartAssessment": true,
+                          "taskCount": 5,
+                          "estimatedMinutes": 8
+                        }
+                      ],
+                      "dueTopicIds": [
+                        "set-basics"
+                      ],
+                      "nextReviewDate": null
+                    }
+                  },
+                  "noReviewToday": {
+                    "value": {
+                      "today": "2026-12-09",
+                      "thresholdPercent": 70,
+                      "topics": [
+                        {
+                          "topicId": "set-basics",
+                          "title": "Что такое множество, базовые понятия",
+                          "position": 1,
+                          "lastAssessment": {
+                            "completedAt": "2026-12-09T12:15:00Z",
+                            "scorePercent": 72.5
+                          },
+                          "nextReviewDate": "2026-12-12",
+                          "canStartAssessment": false,
+                          "taskCount": 5,
+                          "estimatedMinutes": 8
+                        }
+                      ],
+                      "dueTopicIds": [],
+                      "nextReviewDate": "2026-12-12"
+                    }
+                  },
+                  "noDiagnoses": {
+                    "value": {
+                      "today": "2026-12-09",
+                      "thresholdPercent": 70,
+                      "topics": [],
+                      "dueTopicIds": [],
+                      "nextReviewDate": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Сессия студента отсутствует или истекла.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "code": "authentication_required",
+                      "message": "Войдите, чтобы открыть личный кабинет."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/threshold": {
+      "patch": {
+        "operationId": "setStudentThreshold",
+        "summary": "Однократно сохранить порог освоения",
+        "description": "Значение от 50 до 95 включительно. Доступно после первой завершённой диагностики. После сохранения меняются актуальные даты повторения по темам и линии порога. Результаты и даты в истории остаются исходными.",
+        "security": [
+          {
+            "studentSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThresholdInput"
+              },
+              "examples": {
+                "threshold": {
+                  "value": {
+                    "thresholdPercent": 80
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Порог сохранён.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Student"
+                },
+                "examples": {
+                  "updated": {
+                    "value": {
+                      "id": "u123",
+                      "displayName": "Анна",
+                      "email": "anna@example.com",
+                      "thresholdPercent": 80,
+                      "thresholdStatus": "locked"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Сессия студента отсутствует или истекла.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "code": "authentication_required",
+                      "message": "Войдите, чтобы открыть личный кабинет."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Сохранение недоступно.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "waitingForDiagnostic": {
+                    "value": {
+                      "code": "diagnostic_required",
+                      "message": "Сначала завершите первичную диагностику."
+                    }
+                  },
+                  "alreadySet": {
+                    "value": {
+                      "code": "threshold_locked",
+                      "message": "Порог уже сохранён."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Порог вне допустимых границ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "code": "invalid_threshold",
+                      "message": "Укажите целое число от 50 до 95."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/topics/{topicId}/progress": {
+      "parameters": [
+        {
+          "name": "topicId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Непрозрачный идентификатор. Клиент хранит и передаёт его как строку."
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getStudentTopicProgress",
+        "summary": "Получить результаты и прогноз по выбранной теме",
+        "description": "Для темы без завершённых проверок возвращает пустые ряды и null вместо даты. Прогноз отображается с текущим порогом и актуальной датой повторения.",
+        "security": [
+          {
+            "studentSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Данные графика кабинета.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicProgress"
+                },
+                "examples": {
+                  "progress": {
+                    "value": {
+                      "topicTitle": "Что такое множество, базовые понятия",
+                      "thresholdPercent": 70,
+                      "nextReviewDate": "2026-12-12",
+                      "checks": [
+                        {
+                          "date": "2026-11-25",
+                          "scorePercent": 76
+                        },
+                        {
+                          "date": "2026-12-01",
+                          "scorePercent": 71
+                        },
+                        {
+                          "date": "2026-12-09",
+                          "scorePercent": 82
+                        }
+                      ],
+                      "forecast": [
+                        {
+                          "date": "2026-12-09",
+                          "scorePercent": 82
+                        },
+                        {
+                          "date": "2026-12-10",
+                          "scorePercent": 77.8
+                        },
+                        {
+                          "date": "2026-12-12",
+                          "scorePercent": 70
+                        },
+                        {
+                          "date": "2026-12-16",
+                          "scorePercent": 56.7
+                        }
+                      ]
+                    }
+                  },
+                  "empty": {
+                    "value": {
+                      "topicTitle": "Что такое множество, базовые понятия",
+                      "thresholdPercent": 70,
+                      "nextReviewDate": null,
+                      "checks": [],
+                      "forecast": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Сессия студента отсутствует или истекла.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "code": "authentication_required",
+                      "message": "Войдите, чтобы открыть личный кабинет."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Тема не входит в доступный каталог.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "code": "topic_not_found",
+                      "message": "Тема не найдена."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assessments/{assessmentId}/progress": {
+      "parameters": [
+        {
+          "name": "assessmentId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Непрозрачный идентификатор. Клиент хранит и передаёт его как строку."
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getAssessmentProgress",
+        "summary": "Получить прогноз для завершённой проверки",
+        "description": "Возвращает результаты темы до выбранной проверки включительно, её прогноз, сохранённый порог и дату. Для гостевой попытки в истории графика одна точка.",
+        "security": [
+          {
+            "guestSession": []
+          },
+          {
+            "studentSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Данные графика результата.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicProgress"
+                },
+                "examples": {
+                  "guest": {
+                    "value": {
+                      "topicTitle": "Что такое множество, базовые понятия",
+                      "thresholdPercent": 70,
+                      "nextReviewDate": "2026-12-12",
+                      "checks": [
+                        {
+                          "date": "2026-12-09",
+                          "scorePercent": 82
+                        }
+                      ],
+                      "forecast": [
+                        {
+                          "date": "2026-12-09",
+                          "scorePercent": 82
+                        },
+                        {
+                          "date": "2026-12-10",
+                          "scorePercent": 77.8
+                        },
+                        {
+                          "date": "2026-12-12",
+                          "scorePercent": 70
+                        },
+                        {
+                          "date": "2026-12-16",
+                          "scorePercent": 56.7
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Попытка отсутствует или недоступна текущему владельцу.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "code": "assessment_not_found",
+                      "message": "Проверка недоступна."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Попытка ещё не завершена.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "code": "assessment_not_completed",
+                      "message": "Прогноз появится после завершения проверки."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Срок гостевой попытки истёк, если сервер ещё может подтвердить истечение. После удаления записи возможен 404.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "code": "guest_session_expired",
+                      "message": "Срок гостевой проверки истёк."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "guestSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "remath_guest",
+        "description": "Серверная гостевая сессия. Cookie устанавливает сервер, браузер отправляет её автоматически."
+      },
+      "studentSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "remath_session",
+        "description": "Серверная сессия зарегистрированного студента."
+      }
+    },
+    "schemas": {
+      "NumericTask": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Непрозрачный идентификатор. Клиент хранит и передаёт его как строку."
+          },
+          "concept": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Текст условия в виде обычного текста."
+          },
+          "title": {
+            "type": "string"
+          },
+          "formula": {
+            "type": "string",
+            "description": "Формула для отображения, если она выделена в условии."
+          },
+          "imageUrl": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "imageAlt": {
+            "type": "string"
+          },
+          "answerType": {
+            "type": "string",
+            "const": "number"
+          },
+          "inputHint": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "concept",
+          "prompt",
+          "answerType"
+        ],
+        "additionalProperties": false
+      },
+      "SingleChoiceTask": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Непрозрачный идентификатор. Клиент хранит и передаёт его как строку."
+          },
+          "concept": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Текст условия в виде обычного текста."
+          },
+          "title": {
+            "type": "string"
+          },
+          "formula": {
+            "type": "string",
+            "description": "Формула для отображения, если она выделена в условии."
+          },
+          "imageUrl": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "imageAlt": {
+            "type": "string"
+          },
+          "answerType": {
+            "type": "string",
+            "const": "single_choice"
+          },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Непрозрачный идентификатор. Клиент хранит и передаёт его как строку."
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "concept",
+          "prompt",
+          "answerType",
+          "options"
+        ],
+        "additionalProperties": false
+      },
+      "InProgress": {
+        "type": "object",
+        "properties": {
+          "assessmentId": {
+            "type": "string",
+            "description": "Непрозрачный идентификатор. Клиент хранит и передаёт его как строку."
+          },
+          "topicTitle": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "const": "in_progress"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "totalTasks": {
+            "type": "integer",
+            "enum": [
+              5,
+              6
+            ]
+          },
+          "estimatedMinutes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "task": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NumericTask"
+              },
+              {
+                "$ref": "#/components/schemas/SingleChoiceTask"
+              }
+            ]
+          },
+          "assessmentType": {
+            "$ref": "#/components/schemas/AssessmentType"
+          }
+        },
+        "required": [
+          "assessmentId",
+          "topicTitle",
+          "status",
+          "position",
+          "totalTasks",
+          "estimatedMinutes",
+          "task",
+          "assessmentType"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "assessmentType": {
+                  "const": "diagnostic"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "totalTasks": {
+                  "const": 6
+                },
+                "position": {
+                  "maximum": 6
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "assessmentType": {
+                  "const": "review"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "totalTasks": {
+                  "const": 5
+                },
+                "position": {
+                  "maximum": 5
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Completed": {
+        "type": "object",
+        "properties": {
+          "assessmentId": {
+            "type": "string",
+            "description": "Непрозрачный идентификатор. Клиент хранит и передаёт его как строку."
+          },
+          "topicTitle": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "const": "completed"
+          },
+          "totalTasks": {
+            "type": "integer",
+            "enum": [
+              5,
+              6
+            ]
+          },
+          "correctCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "scorePercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "thresholdPercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recommendedReviewDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "conceptResults": {
+            "type": "array",
+            "description": "По одной отметке на задание в порядке показа. Одно понятие может встречаться несколько раз.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "taskId": {
+                  "type": "string",
+                  "description": "Непрозрачный идентификатор. Клиент хранит и передаёт его как строку."
+                },
+                "concept": {
+                  "type": "string"
+                },
+                "correct": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "taskId",
+                "concept",
+                "correct"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 5,
+            "maxItems": 6
+          },
+          "assessmentType": {
+            "$ref": "#/components/schemas/AssessmentType"
+          }
+        },
+        "required": [
+          "assessmentId",
+          "topicTitle",
+          "status",
+          "totalTasks",
+          "correctCount",
+          "scorePercent",
+          "thresholdPercent",
+          "completedAt",
+          "recommendedReviewDate",
+          "conceptResults",
+          "assessmentType"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "assessmentType": {
+                  "const": "diagnostic"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "totalTasks": {
+                  "const": 6
+                },
+                "correctCount": {
+                  "maximum": 6
+                },
+                "conceptResults": {
+                  "minItems": 6,
+                  "maxItems": 6
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "assessmentType": {
+                  "const": "review"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "totalTasks": {
+                  "const": 5
+                },
+                "correctCount": {
+                  "maximum": 5
+                },
+                "conceptResults": {
+                  "minItems": 5,
+                  "maxItems": 5
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Abandoned": {
+        "type": "object",
+        "properties": {
+          "assessmentId": {
+            "type": "string",
+            "description": "Непрозрачный идентификатор. Клиент хранит и передаёт его как строку."
+          },
+          "topicTitle": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "const": "abandoned"
+          }
+        },
+        "required": [
+          "assessmentId",
+          "topicTitle",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "Assessment": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/InProgress"
+          },
+          {
+            "$ref": "#/components/schemas/Completed"
+          },
+          {
+            "$ref": "#/components/schemas/Abandoned"
+          }
+        ]
+      },
+      "Answer": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Введённое число. Сервер принимает точку и запятую как разделитель дробной части."
+              }
+            },
+            "required": [
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "selectedOptionId": {
+                "type": "string",
+                "description": "Непрозрачный идентификатор. Клиент хранит и передаёт его как строку."
+              }
+            },
+            "required": [
+              "selectedOptionId"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "RegistrationInput": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "writeOnly": true
+          },
+          "guestAssessmentId": {
+            "type": "string",
+            "description": "Непрозрачный идентификатор. Клиент хранит и передаёт его как строку."
+          }
+        },
+        "required": [
+          "displayName",
+          "email",
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "RegistrationResult": {
+        "type": "object",
+        "properties": {
+          "student": {
+            "$ref": "#/components/schemas/Student"
+          },
+          "guestResult": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "const": "imported"
+                  },
+                  "assessmentId": {
+                    "type": "string",
+                    "description": "Непрозрачный идентификатор. Клиент хранит и передаёт его как строку."
+                  }
+                },
+                "required": [
+                  "status",
+                  "assessmentId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "const": "none"
+                  }
+                },
+                "required": [
+                  "status"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "const": "unavailable"
+                  }
+                },
+                "required": [
+                  "status"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "required": [
+          "student",
+          "guestResult"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "Student": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Непрозрачный идентификатор. Клиент хранит и передаёт его как строку."
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "thresholdPercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "thresholdStatus": {
+            "type": "string",
+            "enum": [
+              "waiting_for_diagnostic",
+              "available",
+              "locked"
+            ],
+            "description": "Порог можно сохранить один раз после первой завершённой диагностики, включая перенесённую гостевую."
+          }
+        },
+        "required": [
+          "id",
+          "displayName",
+          "email",
+          "thresholdPercent",
+          "thresholdStatus"
+        ],
+        "additionalProperties": false
+      },
+      "LoginInput": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "AssessmentHistoryItem": {
+        "type": "object",
+        "properties": {
+          "assessmentId": {
+            "type": "string",
+            "description": "Непрозрачный идентификатор. Клиент хранит и передаёт его как строку."
+          },
+          "topicTitle": {
+            "type": "string"
+          },
+          "assessmentType": {
+            "$ref": "#/components/schemas/AssessmentType"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "scorePercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "recommendedReviewDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "topicId": {
+            "type": "string",
+            "description": "Непрозрачный идентификатор. Клиент хранит и передаёт его как строку."
+          }
+        },
+        "required": [
+          "assessmentId",
+          "topicTitle",
+          "assessmentType",
+          "completedAt",
+          "scorePercent",
+          "recommendedReviewDate",
+          "topicId"
+        ],
+        "additionalProperties": false
+      },
+      "AssessmentHistory": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssessmentHistoryItem"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "AssessmentType": {
+        "type": "string",
+        "enum": [
+          "diagnostic",
+          "review"
+        ]
+      },
+      "TopicLastAssessment": {
+        "type": "object",
+        "properties": {
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "scorePercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "completedAt",
+          "scorePercent"
+        ],
+        "additionalProperties": false
+      },
+      "Topic": {
+        "type": "object",
+        "properties": {
+          "topicId": {
+            "type": "string",
+            "description": "Непрозрачный идентификатор. Клиент хранит и передаёт его как строку."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Порядковый номер темы в блоке."
+          },
+          "lastAssessment": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TopicLastAssessment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Последняя завершённая проверка. null, если завершённых проверок ещё нет."
+          },
+          "nextReviewDate": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Действующая рекомендуемая дата, включая пересчёт после изменения порога. null для новой темы."
+          },
+          "canStartAssessment": {
+            "type": "boolean",
+            "description": "Сервер уже определил доступность запуска. Новую тему можно проверить сразу. Для повторной проверки доступ открывается с nextReviewDate включительно."
+          },
+          "taskCount": {
+            "type": "integer",
+            "enum": [
+              5,
+              6
+            ],
+            "description": "Число заданий в следующей проверке этой темы."
+          },
+          "estimatedMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Ориентировочная длительность следующей проверки."
+          }
+        },
+        "required": [
+          "topicId",
+          "title",
+          "position",
+          "lastAssessment",
+          "nextReviewDate",
+          "canStartAssessment",
+          "taskCount",
+          "estimatedMinutes"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "lastAssessment": {
+                  "type": "null"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "taskCount": {
+                  "const": 6
+                },
+                "nextReviewDate": {
+                  "type": "null"
+                },
+                "canStartAssessment": {
+                  "const": true
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "taskCount": {
+                  "const": 5
+                },
+                "nextReviewDate": {
+                  "type": "string",
+                  "format": "date"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "TopicCatalog": {
+        "type": "object",
+        "properties": {
+          "block": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Непрозрачный идентификатор. Клиент хранит и передаёт его как строку."
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "items": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "$ref": "#/components/schemas/Topic"
+                },
+                "description": "Темы блока «Множество» в порядке position. Каталог включает все четыре темы независимо от выбора студента."
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "items"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "block"
+        ],
+        "additionalProperties": false
+      },
+      "ReviewTooEarly": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "const": "review_too_early"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "availableFrom": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "availableFrom"
+        ],
+        "additionalProperties": false
+      },
+      "DashboardTopic": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Topic"
+          },
+          {
+            "properties": {
+              "lastAssessment": {
+                "$ref": "#/components/schemas/TopicLastAssessment"
+              },
+              "nextReviewDate": {
+                "type": "string",
+                "format": "date"
+              },
+              "taskCount": {
+                "const": 5
+              }
+            }
+          }
+        ]
+      },
+      "StudentDashboard": {
+        "type": "object",
+        "properties": {
+          "today": {
+            "type": "string",
+            "format": "date",
+            "description": "Текущая календарная дата студента для расчёта доступности повторения."
+          },
+          "thresholdPercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "topics": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "$ref": "#/components/schemas/DashboardTopic"
+            },
+            "description": "Темы с завершённой первичной диагностикой в порядке курса. В списке «Ваши темы» фронтенд отображает их по возрастанию nextReviewDate, при равных датах — в порядке курса."
+          },
+          "dueTopicIds": {
+            "type": "array",
+            "maxItems": 4,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "description": "Непрозрачный идентификатор. Клиент хранит и передаёт его как строку."
+            },
+            "description": "Подмножество topics с рекомендуемой датой не позже today. Первый идентификатор — тема с самой ранней рекомендуемой датой. При равной дате сервер выбирает приоритетную тему. Остальные идентификаторы упорядочены сервером по приоритету."
+          },
+          "nextReviewDate": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ближайшая будущая дата повторения, если ничего повторять сегодня не нужно. null, когда есть темы на сегодня или пока нет завершённых диагностик."
+          }
+        },
+        "required": [
+          "today",
+          "thresholdPercent",
+          "topics",
+          "dueTopicIds",
+          "nextReviewDate"
+        ],
+        "additionalProperties": false
+      },
+      "ThresholdInput": {
+        "type": "object",
+        "properties": {
+          "thresholdPercent": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 95
+          }
+        },
+        "required": [
+          "thresholdPercent"
+        ],
+        "additionalProperties": false
+      },
+      "ProgressPoint": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "scorePercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "date",
+          "scorePercent"
+        ],
+        "additionalProperties": false
+      },
+      "TopicProgress": {
+        "type": "object",
+        "properties": {
+          "topicTitle": {
+            "type": "string"
+          },
+          "thresholdPercent": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 95
+          },
+          "nextReviewDate": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgressPoint"
+            },
+            "description": "Фактические результаты от раннего к позднему. Дата в календаре студента."
+          },
+          "forecast": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgressPoint"
+            },
+            "description": "Точки прогнозируемой доли освоения от последней проверки, включая рекомендуемую дату и несколько последующих дней."
+          }
+        },
+        "required": [
+          "topicTitle",
+          "thresholdPercent",
+          "nextReviewDate",
+          "checks",
+          "forecast"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

@@ -1,0 +1,146 @@
+.chart {
+  min-width: 0;
+  padding: clamp(16px, 3vw, 24px);
+}
+
+.chart__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.chart__title {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.chart__subtitle,
+.chart__caption,
+.chart__state {
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.chart__subtitle {
+  margin-top: 5px;
+}
+
+.chart__period {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.chart__figure {
+  margin-top: 20px;
+}
+
+.chart__plot {
+  width: 100%;
+}
+
+.chart__plot svg {
+  display: block;
+  max-width: 100%;
+  font-family: inherit;
+}
+
+.chart__future {
+  fill: var(--color-bg);
+}
+
+.chart__grid {
+  stroke: var(--color-border);
+}
+
+.chart__threshold,
+.chart__review-line {
+  stroke: var(--color-accent);
+  stroke-width: 1.25;
+}
+
+.chart__review-line {
+  opacity: 0.4;
+}
+
+.chart__review-bg {
+  fill: var(--color-accent-light);
+}
+
+.chart__forecast {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  stroke-linecap: round;
+}
+
+.chart__point {
+  fill: var(--color-text);
+  stroke: var(--color-white);
+  stroke-width: 1.5;
+}
+
+.chart__tick {
+  fill: var(--color-muted);
+  font-size: 11px;
+}
+
+.chart__point-label,
+.chart__review-label {
+  fill: var(--color-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.chart__point-label {
+  paint-order: stroke;
+  stroke: var(--color-white);
+  stroke-width: 2px;
+}
+
+.chart__caption {
+  display: grid;
+  gap: 8px;
+}
+
+.chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  color: var(--color-text);
+  font-size: 12px;
+}
+
+.chart__legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chart__key {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 20px;
+}
+
+.chart__key--point {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-text);
+}
+
+.chart__key--forecast {
+  border-top: 2px dashed var(--color-accent);
+}
+
+.chart__key--threshold {
+  border-top: 1px solid var(--color-accent);
+}
+
+.chart__state {
+  margin-top: 14px;
+}

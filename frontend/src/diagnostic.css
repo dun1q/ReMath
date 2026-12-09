@@ -1,0 +1,231 @@
+.diagnostic {
+  max-width: 1040px;
+}
+
+.assessment-page .page-head {
+  margin-bottom: 32px;
+}
+
+.assessment-page .page-body {
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+}
+
+.assessment-aside .review__actions {
+  flex-wrap: wrap;
+}
+
+.task-options {
+  display: grid;
+  gap: 8px;
+  border: 0;
+}
+
+.task-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.task-option:has(input:checked) {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent-light);
+}
+
+.task-option input {
+  accent-color: var(--color-accent);
+}
+
+.task-image {
+  display: block;
+  max-width: 100%;
+  margin-bottom: 22px;
+}
+
+.diagnostic .button:disabled,
+.assessment-page .button:disabled,
+.guest .button:disabled {
+  opacity: 0.6;
+}
+
+.diagnostic-error {
+  margin-top: 16px;
+  color: #983922;
+}
+
+.result-home {
+  margin-top: 20px;
+}
+
+.registration-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.registration-card {
+  display: grid;
+  gap: 18px;
+  max-width: 560px;
+}
+
+.profile-notice {
+  margin-bottom: 20px;
+}
+
+.student-home .page-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.student-home .page-head,
+.student-home .recommendation__top,
+.student-home .recommendation__stats,
+.student-home .topics__head {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.student-home .recommendation .button:disabled {
+  opacity: 0.6;
+}
+
+@media (max-width: 600px) {
+  .student-home .topic {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px 12px;
+    padding: 14px 16px;
+  }
+
+  .student-home .topic__next {
+    grid-column: 2;
+  }
+
+  .student-home .topic__icon,
+  .student-home .topic__arrow {
+    grid-row: 1 / 3;
+  }
+
+  .student-home .topic__arrow {
+    grid-column: 3;
+  }
+}
+
+.catalog .topic-row__main {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.catalog .topic-row__main:enabled:hover {
+  background: var(--color-bg);
+}
+
+.catalog .topic-row__main:disabled {
+  cursor: default;
+}
+
+.catalog .topic-row__main:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -3px;
+}
+
+.profile-header {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.threshold .button:disabled {
+  opacity: 0.6;
+}
+
+.threshold__status {
+  color: var(--color-accent);
+  font-size: 13px;
+}
+
+.cabinet__main .toolbar {
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.cabinet__main .toolbar .select {
+  width: min(100%, 340px);
+  min-width: 0;
+}
+
+.cabinet__main {
+  min-width: 0;
+}
+
+.cabinet__main .stats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+}
+
+.stat time.stat__value {
+  display: block;
+}
+
+.history-scroll {
+  overflow-x: auto;
+}
+
+.history-scroll:focus-visible {
+  outline-offset: -2px;
+}
+
+.history-link {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.history__session {
+  display: block;
+  margin-top: 4px;
+}
+
+.history-empty {
+  padding: 0 18px 24px;
+}
+
+@media (max-width: 900px) {
+  .assessment-page .page-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .profile-page .cabinet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.assessment-page .result__top {
+  gap: 16px;
+}
+
+@media (max-width: 560px) {
+  .assessment-page .result__tasks {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+  }
+
+  .assessment-page .task__progress-top,
+  .assessment-page .result__score,
+  .assessment-page .task__actions {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .assessment-page .result__next {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
